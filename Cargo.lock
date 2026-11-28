@@ -426,7 +426,7 @@ dependencies = [
 
 [[package]]
 name = "typescript-json-schema-rs"
-version = "0.1.0-alpha"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "base64",

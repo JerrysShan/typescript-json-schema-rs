@@ -1,6 +1,6 @@
 [package]
 name = "typescript-json-schema-rs"
-version = "0.1.0-alpha"
+version = "0.1.0"
 edition = "2021"
 description = "Generate Draft-07 JSON Schema from TypeScript using the tsrs checker"
 
