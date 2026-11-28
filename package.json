@@ -1,0 +1,47 @@
+{
+  "name": "typescript-json-schema-rs",
+  "dependencies": {
+    "tsrs": "7.1.0-beta.tsrs5",
+    "typescript": "^5.9.3",
+    "ts-node": "^10.9.2"
+  },
+  "scripts": {
+    "test:upstream": "node scripts/test-upstream.cjs",
+    "pack:native": "node scripts/pack-native.cjs",
+    "test:packed": "node scripts/test-packed.cjs",
+    "release:npm": "node scripts/release.cjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "chai": "^6.2.2",
+    "mocha": "^11.7.5"
+  },
+  "version": "0.1.0",
+  "description": "Generate Draft-07 JSON Schema from TypeScript using the tsrs checker",
+  "main": "./bindings/index.cjs",
+  "exports": "./bindings/index.cjs",
+  "bin": {
+    "typescript-json-schema-rs": "bin/cli.cjs"
+  },
+  "files": [
+    "bin",
+    "bindings",
+    "licenses",
+    "README.zh-CN.md"
+  ],
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "typescript-json-schema-rs-darwin-x64": "0.1.0",
+    "typescript-json-schema-rs-darwin-arm64": "0.1.0",
+    "typescript-json-schema-rs-linux-x64": "0.1.0",
+    "typescript-json-schema-rs-linux-arm64": "0.1.0",
+    "typescript-json-schema-rs-win32-x64": "0.1.0",
+    "typescript-json-schema-rs-win32-arm64": "0.1.0"
+  }
+}

@@ -1,0 +1,87 @@
+name: npm release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  main:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm pack --workspaces=false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-main
+          path: '*.tgz'
+          if-no-files-found: error
+
+  build:
+    needs: main
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, platform: linux-x64 }
+          - { runner: ubuntu-22.04-arm, platform: linux-arm64 }
+          - { runner: macos-15-intel, platform: darwin-x64 }
+          - { runner: macos-15, platform: darwin-arm64 }
+          - { runner: windows-2022, platform: win32-x64 }
+          - { runner: windows-11-arm, platform: win32-arm64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check native runner and select stable Rust
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          node -e "require('node:assert/strict').equal(process.platform + '-' + process.arch, process.env.PLATFORM)"
+          toolchain=stable
+          if [[ "$PLATFORM" == win32-arm64 ]]; then
+            toolchain=stable-aarch64-pc-windows-msvc
+          fi
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup override set "$toolchain"
+      - run: npm ci
+      - run: cargo test --locked
+      - run: npm run pack:native
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-main
+          path: target/npm
+      - run: npm run test:packed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-${{ matrix.platform }}
+          path: target/npm/*-${{ matrix.platform }}-*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-22.04
+    concurrency: npm-publish
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: npm-*
+          path: target/npm
+          merge-multiple: true
+      - run: npm run release:npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

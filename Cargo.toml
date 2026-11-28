@@ -1,0 +1,18 @@
+[package]
+name = "typescript-json-schema-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Generate Draft-07 JSON Schema from TypeScript using the tsrs checker"
+
+[dependencies]
+anyhow = "1"
+serde_json = "1"
+clap = { version = "4.5", features = ["derive", "env"] }
+percent-encoding = "2"
+base64 = "0.22"
+json5 = "0.4"
+glob = "0.3"
+regex = "1"
+md5 = "0.7"
+pathdiff = "0.2"
+dunce = "1"
