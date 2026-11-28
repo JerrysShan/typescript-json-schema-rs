@@ -65,6 +65,27 @@ cargo clippy --locked --all-targets -- -D warnings
 
 在 Rust 中可导入 `typescript_json_schema_rs::{generate_schema, Settings}`，向 `generate_schema` 传入输入路径、类型名称和配置。若需指定检查器，可将 `TS_RUST_BIN` 设为其可执行文件路径，并保留随附的标准库。npm CLI 和 Node.js API 也支持通过 `TJS_RS_BIN` 指定生成器。
 
+### CLI 性能对比
+
+在这台机器上，每次从命令行启动并生成一份 Schema，简单类型 `Person` 的耗时从上游的 661 ms 降至 112 ms。当根类型引用 250 个不同模型时，两者耗时接近，分别为 706 ms 和 648 ms。下表使用两个项目已发布的 npm 包。[typescript-json-schema 0.68.0 上游源码](https://github.com/YousefED/typescript-json-schema/tree/9ec6bfce595a7b96d18a11ac12bed3f155f97bf2)
+
+| 输入 | typescript-json-schema-rs 0.1.0 | typescript-json-schema 0.68.0 | 上游耗时 / Rust 耗时 |
+|---|---:|---:|---:|
+| `Person` · 一个带注解的字符串字段 | 112 ms | 661 ms | 5.88× |
+| `Feed` · 跨文件引用 `Page<Person>` 和递归类型 `Tree<number>` | 135 ms | 762 ms | 5.64× |
+| `Catalog` · 合成根类型引用 250 个各含三个字段的接口 | 648 ms | 706 ms | 1.09× |
+
+**测量方法。** 环境为 macOS 14.6.1 x64、Intel Core i7-9750H、32 GiB 内存、Node.js 25.9.0。两个 CLI 使用相同的严格模式 ES2020 项目和 `--required --noExtraProps`。每次启动新进程，从启动计时至输出 JSON 完成，包含类型检查。每组输入先为两个 CLI 各预热两次，再各测八次，每轮交换执行顺序。表中耗时取中位数，倍率按未取整的中位数计算。这些数据适用于单次 CLI 调用。在常驻 Node.js 进程中复用已编译项目时，需要单独测量。
+
+脚本在计时结束后逐轮对解析出的 JSON 做深度相等检查。另测了仓库的 `Response` 样例：对于 `metrics: Record<string, number>`，在上述选项下，Rust 生成的 Schema 允许任意键对应数值，上游生成的 Schema 会拒绝非空映射。脚本会报告这处差异，该样例未计入耗时表。
+
+在源码仓库根目录执行以下命令，可将两个发布版安装到独立目录并复测。脚本会打印每次测量的毫秒数。
+
+```sh
+npm install --prefix ./target/benchmark typescript-json-schema-rs@0.1.0 typescript-json-schema@0.68.0
+node scripts/benchmark.cjs
+```
+
 ### 验证与发布 npm 包
 
 以下命令打包主包和当前平台的原生包，将它们安装到临时项目，然后验证安装后的 CLI，并通过安装后的 Node.js API 运行完整上游测试：

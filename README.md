@@ -65,6 +65,27 @@ The upstream suite runs all 146 original tests against this project's Rust gener
 
 For Rust callers, import `typescript_json_schema_rs::{generate_schema, Settings}` and pass the input path, declaration name and settings to `generate_schema`. To select a checker explicitly, set `TS_RUST_BIN` to its executable and keep its bundled standard library alongside it. The npm CLI and Node.js API also accept `TJS_RS_BIN` to select a generator binary.
 
+### CLI performance
+
+On this machine, a fresh CLI process generated the small `Person` schema in 112 ms versus 661 ms upstream. When the root referenced 250 distinct models, the gap narrowed to 648 ms versus 706 ms. The table compares published npm packages. [Upstream source for typescript-json-schema 0.68.0](https://github.com/YousefED/typescript-json-schema/tree/9ec6bfce595a7b96d18a11ac12bed3f155f97bf2)
+
+| Input | typescript-json-schema-rs 0.1.0 | typescript-json-schema 0.68.0 | Upstream time / Rust time |
+|---|---:|---:|---:|
+| `Person` · one annotated string property | 112 ms | 661 ms | 5.88× |
+| `Feed` · cross-file `Page<Person>` and recursive `Tree<number>` | 135 ms | 762 ms | 5.64× |
+| `Catalog` · synthetic root referencing 250 three-field interfaces | 648 ms | 706 ms | 1.09× |
+
+**Method.** macOS 14.6.1 x64, Intel Core i7-9750H, 32 GiB RAM, Node.js 25.9.0. Both CLIs used the same strict ES2020 project and `--required --noExtraProps`. Each measurement covers process startup through JSON output, including type checking. Each CLI ran twice to warm the filesystem cache, then eight times per input in alternating order. Ratios use the unrounded median times. This measures one-shot CLI latency. A long-lived Node.js generator that reuses a compiled program has a different cost profile.
+
+The runner checks parsed JSON for deep equality outside the timed interval. It also probes the repository’s `Response` fixture: for `metrics: Record<string, number>`, the Rust schema accepts numeric values under arbitrary keys, while the upstream schema rejects nonempty maps with these options. The runner reports the mismatch and excludes this fixture from the timing table.
+
+To reproduce from a source checkout, install the two releases in an isolated directory and run the benchmark. The script prints every measured time in milliseconds.
+
+```sh
+npm install --prefix ./target/benchmark typescript-json-schema-rs@0.1.0 typescript-json-schema@0.68.0
+node scripts/benchmark.cjs
+```
+
 ### Test and publish npm packages
 
 Build and install the tarballs for your current platform in a temporary consumer project, then exercise the installed CLI and run the full upstream suite against the installed Node.js API:
