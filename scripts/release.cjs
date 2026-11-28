@@ -11,6 +11,7 @@ async function publish() {
   const registry = "https://registry.npmjs.org";
   const tag = process.env.GITHUB_REF_TYPE === "tag" && process.env.GITHUB_REF_NAME;
   if (tag && tag !== "v" + pkg.version) throw new Error("Tag must match v" + pkg.version);
+  const distTag = pkg.version.includes("-") ? pkg.version.split("-")[1].split(".")[0] : "latest";
   const archives = [...Object.keys(pkg.optionalDependencies), pkg.name].map(name => {
     const file = path.resolve("target", "npm", name + "-" + pkg.version + ".tgz");
     const data = fs.readFileSync(file);
@@ -25,7 +26,7 @@ async function publish() {
       continue;
     }
     if (response.status !== 404) throw new Error(name + " registry lookup returned " + response.status);
-    execFileSync(process.execPath, [process.env.npm_execpath, "publish", file, "--registry", registry, "--access", "public", ...args], { stdio: "inherit" });
+    execFileSync(process.execPath, [process.env.npm_execpath, "publish", file, "--registry", registry, "--access", "public", "--tag", distTag, ...args], { stdio: "inherit" });
   }
 }
 publish().catch(error => { console.error(error.message); process.exitCode = 1; });

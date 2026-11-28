@@ -17,7 +17,7 @@
     "chai": "^6.2.2",
     "mocha": "^11.7.5"
   },
-  "version": "0.1.0",
+  "version": "0.1.0-alpha",
   "description": "Generate Draft-07 JSON Schema from TypeScript using the tsrs checker",
   "main": "./bindings/index.cjs",
   "exports": "./bindings/index.cjs",
@@ -37,11 +37,11 @@
     "node": ">=20"
   },
   "optionalDependencies": {
-    "typescript-json-schema-rs-darwin-x64": "0.1.0",
-    "typescript-json-schema-rs-darwin-arm64": "0.1.0",
-    "typescript-json-schema-rs-linux-x64": "0.1.0",
-    "typescript-json-schema-rs-linux-arm64": "0.1.0",
-    "typescript-json-schema-rs-win32-x64": "0.1.0",
-    "typescript-json-schema-rs-win32-arm64": "0.1.0"
+    "typescript-json-schema-rs-darwin-x64": "0.1.0-alpha",
+    "typescript-json-schema-rs-darwin-arm64": "0.1.0-alpha",
+    "typescript-json-schema-rs-linux-x64": "0.1.0-alpha",
+    "typescript-json-schema-rs-linux-arm64": "0.1.0-alpha",
+    "typescript-json-schema-rs-win32-x64": "0.1.0-alpha",
+    "typescript-json-schema-rs-win32-arm64": "0.1.0-alpha"
   }
 }
