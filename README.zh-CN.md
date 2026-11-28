@@ -6,7 +6,7 @@
 
 ## 快速使用
 
-首个版本发布后，在 TypeScript 项目中通过 npm 安装。需要 Node.js 20 或更高版本。请保留 npm 可选依赖，以便自动安装对应平台的原生二进制。发布目标包括 macOS、Windows 和 Linux（glibc），每种系统均覆盖 x64 和 arm64。
+需要 Node.js 20 或更高版本。请保留 npm 可选依赖，以便自动安装对应平台的原生二进制。发布目标包括 macOS、Windows 和 Linux（glibc），每种系统均覆盖 x64 和 arm64。
 
 ```sh
 npm install typescript-json-schema-rs

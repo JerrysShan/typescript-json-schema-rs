@@ -6,7 +6,7 @@ Generate Draft-07 JSON Schema from TypeScript declarations. The CLI, Node.js API
 
 ## Quick start
 
-Once the first release is published, install the package in your TypeScript project. Use Node.js 20 or later and keep npm optional dependencies enabled so npm can install the native binaries. The release targets are macOS, Windows and Linux (glibc), each on x64 and arm64.
+Use Node.js 20 or later and keep npm optional dependencies enabled so npm can install the native binaries. The release targets are macOS, Windows and Linux (glibc), each on x64 and arm64.
 
 ```sh
 npm install typescript-json-schema-rs
