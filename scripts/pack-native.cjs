@@ -26,6 +26,7 @@ fs.copyFileSync(path.join(metadata.target_directory, target, "release", binary),
 fs.cpSync(path.join(root, "licenses"), path.join(stage, "licenses"), { recursive: true });
 const native = {
   name: template.name, version: pkg.version,
+  repository: pkg.repository,
   os: [process.platform], cpu: [process.arch], files: ["bin/" + binary, "licenses"],
 };
 if (process.platform === "linux") native.libc = ["glibc"];
